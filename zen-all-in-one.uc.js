@@ -110,83 +110,138 @@
     attributeFilter: ["zen-compact-mode"]
   });
 
-  // --- PARTE 2: AMBIENT GLOW SOLO NELLA FASCIA SUPERIORE ---
-  const LAYER_ID = "zen-top-ambient-layer";
+  // --- PARTE 2: AMBIENT GLOW FASCIA SUPERIORE ---
+  const TOP_LAYER_ID = "zen-top-ambient-layer";
   const AMBIENT_INTERVAL_MS = 1400;
 
-  function ensureAmbientLayer() {
+  function ensureTopLayer() {
     const toolbox = document.getElementById("navigator-toolbox");
     if (!toolbox) return null;
 
-    let layer = document.getElementById(LAYER_ID);
+    let layer = document.getElementById(TOP_LAYER_ID);
     if (!layer) {
       layer = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
-      layer.id = LAYER_ID;
+      layer.id = TOP_LAYER_ID;
       toolbox.insertBefore(layer, toolbox.firstChild);
     }
     return layer;
   }
 
-  function samplePageColors() {
+  function sampleActiveBrowserData() {
     try {
       const browser = globalThis.gBrowser?.selectedBrowser;
       if (!browser?.contentWindow) return null;
 
       const canvas = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
-      canvas.width = 24;
-      canvas.height = 12;
+      canvas.width = 12;
+      canvas.height = 24;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (!ctx) return null;
 
-      ctx.drawWindow(browser.contentWindow, 0, 0, 320, 180, "transparent");
+      ctx.drawWindow(browser.contentWindow, 0, 0, 240, 480, "transparent");
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
 
-      let r1 = 0, g1 = 0, b1 = 0, c1 = 0;
-      let r2 = 0, g2 = 0, b2 = 0, c2 = 0;
-
-      for (let y = 0; y < canvas.height; y++) {
-        for (let x = 0; x < canvas.width; x++) {
-          const idx = (y * canvas.width + x) * 4;
-          const a = data[idx + 3];
-          if (a < 30) continue;
-          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-          if (x < canvas.width / 2) {
-            r1 += r; g1 += g; b1 += b; c1++;
-          } else {
-            r2 += r; g2 += g; b2 += b; c2++;
+      const avgBand = (yStart, yEnd, xStart = 0, xEnd = canvas.width) => {
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let y = yStart; y < yEnd; y++) {
+          for (let x = xStart; x < xEnd; x++) {
+            const idx = (y * canvas.width + x) * 4;
+            const a = data[idx + 3];
+            if (a < 30) continue;
+            r += data[idx];
+            g += data[idx + 1];
+            b += data[idx + 2];
+            count++;
           }
         }
-      }
+        return count
+          ? `rgba(${Math.round(r / count)}, ${Math.round(g / count)}, ${Math.round(b / count)}, 0.62)`
+          : null;
+      };
 
       return {
-        left: c1 ? `rgba(${Math.round(r1/c1)}, ${Math.round(g1/c1)}, ${Math.round(b1/c1)}, 0.65)` : null,
-        right: c2 ? `rgba(${Math.round(r2/c2)}, ${Math.round(g2/c2)}, ${Math.round(b2/c2)}, 0.65)` : null
+        topLeft: avgBand(0, 8, 0, 6),
+        topRight: avgBand(0, 8, 6, 12),
+        bandTop: avgBand(0, 8, 0, 12),
+        bandMid: avgBand(8, 16, 0, 12),
+        bandBot: avgBand(16, 24, 0, 12)
       };
     } catch {
       return null;
     }
   }
 
-  function updateAmbientGlow() {
-    const layer = ensureAmbientLayer();
-    if (!layer) return;
+  // --- PARTE 3: AMBIENT GLOW BARRA LATERALE (SOLO QUANDO FISSA LATERALMENTE) ---
+  const SIDEBAR_LAYER_ID = "zen-sidebar-ambient-layer";
 
-    const colors = samplePageColors();
-    const left = colors?.left || "rgba(130, 90, 190, 0.42)";
-    const right = colors?.right || "rgba(60, 140, 200, 0.42)";
+  function isSidebarFixed() {
+    if (isCompactActive()) return false;
+    const sidebarBox = document.getElementById("sidebar-box");
+    if (!sidebarBox) return false;
+    if (sidebarBox.hidden || sidebarBox.getAttribute("collapsed") === "true") return false;
+    if (sidebarBox.hasAttribute("zen-floating-sidebar")) return false;
+
+    const rect = sidebarBox.getBoundingClientRect();
+    const style = getComputedStyle(sidebarBox);
+    return rect.width > 40 && rect.height > 80 && style.display !== "none" && style.visibility !== "hidden";
+  }
+
+  function ensureSidebarLayer() {
+    const sidebarBox = document.getElementById("sidebar-box");
+    if (!sidebarBox) return null;
+
+    let layer = document.getElementById(SIDEBAR_LAYER_ID);
+    if (!layer) {
+      layer = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
+      layer.id = SIDEBAR_LAYER_ID;
+      sidebarBox.insertBefore(layer, sidebarBox.firstChild);
+    }
+    return layer;
+  }
+
+  function updateAmbientEffects(sampled) {
     const shiftX = 25 + Math.round(Math.sin(Date.now() / 2200) * 15);
+    const shiftY = 50 + Math.round(Math.cos(Date.now() / 2500) * 18);
 
-    layer.style.background = `
-      radial-gradient(circle at ${shiftX}% 85%, ${left}, transparent 55%),
-      radial-gradient(circle at ${100 - shiftX}% 85%, ${right}, transparent 55%)
-    `;
+    const topLayer = ensureTopLayer();
+    if (topLayer) {
+      const left = sampled?.topLeft || "rgba(130, 90, 190, 0.42)";
+      const right = sampled?.topRight || "rgba(60, 140, 200, 0.42)";
+      topLayer.style.background = `
+        radial-gradient(circle at ${shiftX}% 85%, ${left}, transparent 55%),
+        radial-gradient(circle at ${100 - shiftX}% 85%, ${right}, transparent 55%)
+      `;
+    }
+
+    const sidebarLayer = ensureSidebarLayer();
+    if (sidebarLayer) {
+      if (!isSidebarFixed()) {
+        sidebarLayer.style.opacity = "0";
+        return;
+      }
+      sidebarLayer.style.opacity = "0.5";
+      const cTop = sampled?.bandTop || "rgba(120, 95, 195, 0.36)";
+      const cMid = sampled?.bandMid || "rgba(75, 130, 205, 0.36)";
+      const cBot = sampled?.bandBot || "rgba(55, 165, 185, 0.36)";
+
+      sidebarLayer.style.background = `
+        radial-gradient(circle at 80% 15%, ${cTop}, transparent 60%),
+        radial-gradient(circle at 85% ${shiftY}%, ${cMid}, transparent 65%),
+        radial-gradient(circle at 80% 88%, ${cBot}, transparent 60%)
+      `;
+    }
+  }
+
+  function tickAmbient() {
+    const sampled = sampleActiveBrowserData();
+    updateAmbientEffects(sampled);
   }
 
   const bootTimer = setInterval(() => {
     if (document.getElementById("navigator-toolbox")) {
       clearInterval(bootTimer);
-      updateAmbientGlow();
-      setInterval(updateAmbientGlow, AMBIENT_INTERVAL_MS);
+      tickAmbient();
+      setInterval(tickAmbient, AMBIENT_INTERVAL_MS);
     }
   }, 500);
 })();
