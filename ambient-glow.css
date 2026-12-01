@@ -1,44 +1,53 @@
 
 /* ==========================================================
    ZEN AMBIENT GLOW
-   Version: 1.0.0
+   Version: 1.0.1
    ========================================================== */
 
 :root {
+  /* General settings */
   --ambient-glow-opacity: 0.72;
   --ambient-glow-blur: 38px;
-  --ambient-glow-height: 65px;
-  --ambient-glow-sidebar-width: 55px;
-
   --ambient-glow-speed: 1800ms;
 
-  --ambient-top-left: rgba(0, 0, 0, 0);
-  --ambient-top-center: rgba(0, 0, 0, 0);
-  --ambient-top-right: rgba(0, 0, 0, 0);
+  /* Top toolbar */
+  --ambient-glow-height: 75px;
 
-  --ambient-side-top: rgba(0, 0, 0, 0);
-  --ambient-side-center: rgba(0, 0, 0, 0);
-  --ambient-side-bottom: rgba(0, 0, 0, 0);
+  --ambient-top-left: rgb(0 0 0);
+  --ambient-top-center: rgb(0 0 0);
+  --ambient-top-right: rgb(0 0 0);
+
+  /* Sidebar */
+  --ambient-glow-sidebar-width: 70px;
+
+  --ambient-side-top: rgb(0 0 0);
+  --ambient-side-center: rgb(0 0 0);
+  --ambient-side-bottom: rgb(0 0 0);
 }
 
-/* ---------------- TOP TOOLBAR ---------------- */
+/* ==========================================================
+   TOP TOOLBAR
+   ========================================================== */
 
-#navigator-toolbox.ambient-glow-target {
+#navigator-toolbox {
   position: relative !important;
   isolation: isolate;
 }
 
-#navigator-toolbox.ambient-glow-target
-> #ambient-glow-top {
+#navigator-toolbox.ambient-glow-target::after {
+  content: "";
+
   position: absolute;
-  left: -12px;
-  right: -12px;
-  bottom: -5px;
+
+  left: -20px;
+  right: -20px;
+  bottom: -8px;
 
   height: var(--ambient-glow-height);
 
-  z-index: -1;
   pointer-events: none;
+
+  z-index: -1;
 
   opacity: var(--ambient-glow-opacity);
 
@@ -62,32 +71,37 @@
   filter: blur(var(--ambient-glow-blur));
 
   transition:
+    opacity 900ms ease,
     background var(--ambient-glow-speed)
-    cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 900ms ease;
+    cubic-bezier(0.22, 1, 0.36, 1);
 
-  will-change: opacity;
+  will-change: background, opacity;
 }
 
-/* ---------------- PINNED SIDEBAR ---------------- */
+/* ==========================================================
+   PINNED SIDEBAR
+   ========================================================== */
 
 .ambient-glow-sidebar-target {
   position: relative !important;
   isolation: isolate;
 }
 
-.ambient-glow-sidebar-target
-> #ambient-glow-sidebar {
+.ambient-glow-sidebar-target::after {
+  content: "";
+
   position: absolute;
 
-  top: -10px;
-  bottom: -10px;
+  top: -15px;
+  bottom: -15px;
+
+  left: -10px;
+
   width: var(--ambient-glow-sidebar-width);
 
-  left: -8px;
+  pointer-events: none;
 
   z-index: -1;
-  pointer-events: none;
 
   opacity: var(--ambient-glow-opacity);
 
@@ -111,19 +125,18 @@
   filter: blur(var(--ambient-glow-blur));
 
   transition:
+    opacity 900ms ease,
     background var(--ambient-glow-speed)
-    cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 900ms ease;
+    cubic-bezier(0.22, 1, 0.36, 1);
 
-  will-change: opacity;
+  will-change: background, opacity;
 }
 
-/* Sidebar on the right */
+/* Right sidebar */
 
-.ambient-glow-sidebar-target.ambient-glow-right
-> #ambient-glow-sidebar {
+.ambient-glow-sidebar-target.ambient-glow-right::after {
   left: auto;
-  right: -8px;
+  right: -10px;
 
   background:
     radial-gradient(
@@ -143,16 +156,22 @@
     );
 }
 
-/* ---------------- PERFORMANCE ---------------- */
+/* ==========================================================
+   HIDDEN STATES
+   ========================================================== */
 
-#ambient-glow-top,
-#ambient-glow-sidebar {
-  contain: layout style;
+#navigator-toolbox:not(.ambient-glow-target)::after,
+.ambient-glow-sidebar-target:not(:hover)::after {
+  pointer-events: none;
 }
 
+/* ==========================================================
+   REDUCED MOTION
+   ========================================================== */
+
 @media (prefers-reduced-motion: reduce) {
-  #ambient-glow-top,
-  #ambient-glow-sidebar {
+  #navigator-toolbox::after,
+  .ambient-glow-sidebar-target::after {
     transition-duration: 0ms !important;
   }
 }
