@@ -19,8 +19,35 @@
   transition: background 0.8s ease-in-out, opacity 0.4s ease;
 }
 
-/* Mantiene pulsanti, barra indirizzi e preferiti sopra il bagliore */
 #navigator-toolbox > :not(#zen-top-ambient-layer) {
   position: relative;
   z-index: 1;
+}
+
+/* Barra laterale fissa: isola l'ambient glow lungo la sidebar */
+#sidebar-box {
+  position: relative;
+  overflow: hidden !important;
+}
+
+#zen-sidebar-ambient-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  filter: blur(24px) saturate(1.45);
+  transition: background 0.8s ease-in-out, opacity 0.4s ease;
+}
+
+#sidebar-box > :not(#zen-sidebar-ambient-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Disattiva l'effetto laterale in Compact Mode (quando è a scomparsa/floating) o se nascosta */
+:root[zen-compact-mode="true"] #zen-sidebar-ambient-layer,
+#sidebar-box[hidden="true"] #zen-sidebar-ambient-layer,
+#sidebar-box[collapsed="true"] #zen-sidebar-ambient-layer {
+  opacity: 0 !important;
 }
