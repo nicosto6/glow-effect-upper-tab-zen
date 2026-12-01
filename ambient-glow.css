@@ -1,0 +1,158 @@
+
+/* ==========================================================
+   ZEN AMBIENT GLOW
+   Version: 1.0.0
+   ========================================================== */
+
+:root {
+  --ambient-glow-opacity: 0.72;
+  --ambient-glow-blur: 38px;
+  --ambient-glow-height: 65px;
+  --ambient-glow-sidebar-width: 55px;
+
+  --ambient-glow-speed: 1800ms;
+
+  --ambient-top-left: rgba(0, 0, 0, 0);
+  --ambient-top-center: rgba(0, 0, 0, 0);
+  --ambient-top-right: rgba(0, 0, 0, 0);
+
+  --ambient-side-top: rgba(0, 0, 0, 0);
+  --ambient-side-center: rgba(0, 0, 0, 0);
+  --ambient-side-bottom: rgba(0, 0, 0, 0);
+}
+
+/* ---------------- TOP TOOLBAR ---------------- */
+
+#navigator-toolbox.ambient-glow-target {
+  position: relative !important;
+  isolation: isolate;
+}
+
+#navigator-toolbox.ambient-glow-target
+> #ambient-glow-top {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  bottom: -5px;
+
+  height: var(--ambient-glow-height);
+
+  z-index: -1;
+  pointer-events: none;
+
+  opacity: var(--ambient-glow-opacity);
+
+  background:
+    radial-gradient(
+      ellipse at 12% 100%,
+      var(--ambient-top-left) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      var(--ambient-top-center) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse at 88% 100%,
+      var(--ambient-top-right) 0%,
+      transparent 72%
+    );
+
+  filter: blur(var(--ambient-glow-blur));
+
+  transition:
+    background var(--ambient-glow-speed)
+    cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 900ms ease;
+
+  will-change: opacity;
+}
+
+/* ---------------- PINNED SIDEBAR ---------------- */
+
+.ambient-glow-sidebar-target {
+  position: relative !important;
+  isolation: isolate;
+}
+
+.ambient-glow-sidebar-target
+> #ambient-glow-sidebar {
+  position: absolute;
+
+  top: -10px;
+  bottom: -10px;
+  width: var(--ambient-glow-sidebar-width);
+
+  left: -8px;
+
+  z-index: -1;
+  pointer-events: none;
+
+  opacity: var(--ambient-glow-opacity);
+
+  background:
+    radial-gradient(
+      ellipse at 0% 12%,
+      var(--ambient-side-top) 0%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse at 0% 50%,
+      var(--ambient-side-center) 0%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse at 0% 88%,
+      var(--ambient-side-bottom) 0%,
+      transparent 75%
+    );
+
+  filter: blur(var(--ambient-glow-blur));
+
+  transition:
+    background var(--ambient-glow-speed)
+    cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 900ms ease;
+
+  will-change: opacity;
+}
+
+/* Sidebar on the right */
+
+.ambient-glow-sidebar-target.ambient-glow-right
+> #ambient-glow-sidebar {
+  left: auto;
+  right: -8px;
+
+  background:
+    radial-gradient(
+      ellipse at 100% 12%,
+      var(--ambient-side-top) 0%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse at 100% 50%,
+      var(--ambient-side-center) 0%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse at 100% 88%,
+      var(--ambient-side-bottom) 0%,
+      transparent 75%
+    );
+}
+
+/* ---------------- PERFORMANCE ---------------- */
+
+#ambient-glow-top,
+#ambient-glow-sidebar {
+  contain: layout style;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ambient-glow-top,
+  #ambient-glow-sidebar {
+    transition-duration: 0ms !important;
+  }
+}
