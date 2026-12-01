@@ -1,0 +1,26 @@
+/* Evita rimbalzi d'altezza indesiderati sulla barra preferiti */
+#PersonalToolbar {
+  max-height: none !important;
+}
+
+/* Contenitore superiore: isola l'ambient glow SOLO nella zona alta */
+#navigator-toolbox {
+  position: relative;
+  overflow: hidden !important;
+}
+
+#zen-top-ambient-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+  filter: blur(22px) saturate(1.45);
+  transition: background 0.8s ease-in-out, opacity 0.4s ease;
+}
+
+/* Mantiene pulsanti, barra indirizzi e preferiti sopra il bagliore */
+#navigator-toolbox > :not(#zen-top-ambient-layer) {
+  position: relative;
+  z-index: 1;
+}
