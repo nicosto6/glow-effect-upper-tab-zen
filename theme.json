@@ -2,10 +2,10 @@
 {
   "id": "zen-ambient-glow",
   "name": "Zen Ambient Glow",
-  "description": "YouTube-inspired dynamic ambient lighting for Zen Browser toolbars and pinned sidebar.",
-  "author": "Nicosto6",
+  "description": "YouTube-inspired dynamic ambient lighting for Zen Browser.",
+  "author": "Nicho",
   "homepage": "https://github.com/nicosto6/Zen-Ambient-Glow",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "tags": [
     "Appearance",
     "Effects",
