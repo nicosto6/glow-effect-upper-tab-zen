@@ -1,38 +1,65 @@
 
 /* ==========================================================
    ZEN AMBIENT GLOW
-   Version: 1.0.1
+   YouTube-inspired ambient lighting
+   Version: 1.0.2
+
+   Target:
+   Zen Browser 1.24.3b
+   Firefox 160.0.1
+   Sine Mod Manager
+   ========================================================== */
+
+
+/* ==========================================================
+   01. GLOBAL CONFIGURATION
    ========================================================== */
 
 :root {
-  /* General settings */
+  /* Glow intensity */
   --ambient-glow-opacity: 0.72;
+
+  /* Blur radius */
   --ambient-glow-blur: 38px;
+
+  /* Color transition */
   --ambient-glow-speed: 1800ms;
 
-  /* Top toolbar */
-  --ambient-glow-height: 75px;
+  /* Top toolbar dimensions */
+  --ambient-glow-height: 85px;
 
-  --ambient-top-left: rgb(0 0 0);
-  --ambient-top-center: rgb(0 0 0);
-  --ambient-top-right: rgb(0 0 0);
+  /* Sidebar dimensions */
+  --ambient-glow-sidebar-width: 75px;
 
-  /* Sidebar */
-  --ambient-glow-sidebar-width: 70px;
 
-  --ambient-side-top: rgb(0 0 0);
-  --ambient-side-center: rgb(0 0 0);
-  --ambient-side-bottom: rgb(0 0 0);
+  /* Top toolbar colors */
+
+  --ambient-top-left: rgb(0, 0, 0);
+  --ambient-top-center: rgb(0, 0, 0);
+  --ambient-top-right: rgb(0, 0, 0);
+
+
+  /* Sidebar colors */
+
+  --ambient-side-top: rgb(0, 0, 0);
+  --ambient-side-center: rgb(0, 0, 0);
+  --ambient-side-bottom: rgb(0, 0, 0);
 }
 
+
 /* ==========================================================
-   TOP TOOLBAR
+   02. TOP TOOLBAR
    ========================================================== */
 
 #navigator-toolbox {
   position: relative !important;
+
+  overflow: visible !important;
+
   isolation: isolate;
 }
+
+/* Ambient light layer */
 
 #navigator-toolbox.ambient-glow-target::after {
   content: "";
@@ -41,13 +68,14 @@
 
   left: -20px;
   right: -20px;
-  bottom: -8px;
+
+  bottom: -12px;
 
   height: var(--ambient-glow-height);
 
   pointer-events: none;
 
-  z-index: -1;
+  z-index: 0;
 
   opacity: var(--ambient-glow-opacity);
 
@@ -57,11 +85,13 @@
       var(--ambient-top-left) 0%,
       transparent 72%
     ),
+
     radial-gradient(
       ellipse at 50% 100%,
       var(--ambient-top-center) 0%,
       transparent 72%
     ),
+
     radial-gradient(
       ellipse at 88% 100%,
       var(--ambient-top-right) 0%,
@@ -70,22 +100,44 @@
 
   filter: blur(var(--ambient-glow-blur));
 
+  mix-blend-mode: screen;
+
   transition:
-    opacity 900ms ease,
     background var(--ambient-glow-speed)
-    cubic-bezier(0.22, 1, 0.36, 1);
+    cubic-bezier(0.22, 1, 0.36, 1),
+
+    opacity 900ms ease;
 
   will-change: background, opacity;
 }
 
+
 /* ==========================================================
-   PINNED SIDEBAR
+   03. TOOLBAR CONTENT
+   Keep buttons and controls above the glow
+   ========================================================== */
+
+#navigator-toolbox.ambient-glow-target > * {
+  position: relative;
+
+  z-index: 1;
+}
+
+
+/* ==========================================================
+   04. PINNED SIDEBAR
    ========================================================== */
 
 .ambient-glow-sidebar-target {
   position: relative !important;
+
+  overflow: visible !important;
+
   isolation: isolate;
 }
+
+
+/* Sidebar ambient layer */
 
 .ambient-glow-sidebar-target::after {
   content: "";
@@ -95,13 +147,13 @@
   top: -15px;
   bottom: -15px;
 
-  left: -10px;
+  left: -12px;
 
   width: var(--ambient-glow-sidebar-width);
 
   pointer-events: none;
 
-  z-index: -1;
+  z-index: 0;
 
   opacity: var(--ambient-glow-opacity);
 
@@ -111,11 +163,13 @@
       var(--ambient-side-top) 0%,
       transparent 75%
     ),
+
     radial-gradient(
       ellipse at 0% 50%,
       var(--ambient-side-center) 0%,
       transparent 75%
     ),
+
     radial-gradient(
       ellipse at 0% 88%,
       var(--ambient-side-bottom) 0%,
@@ -124,19 +178,26 @@
 
   filter: blur(var(--ambient-glow-blur));
 
+  mix-blend-mode: screen;
+
   transition:
-    opacity 900ms ease,
     background var(--ambient-glow-speed)
-    cubic-bezier(0.22, 1, 0.36, 1);
+    cubic-bezier(0.22, 1, 0.36, 1),
+
+    opacity 900ms ease;
 
   will-change: background, opacity;
 }
 
-/* Right sidebar */
+
+/* ==========================================================
+   05. RIGHT SIDEBAR SUPPORT
+   ========================================================== */
 
 .ambient-glow-sidebar-target.ambient-glow-right::after {
   left: auto;
-  right: -10px;
+
+  right: -12px;
 
   background:
     radial-gradient(
@@ -144,11 +205,13 @@
       var(--ambient-side-top) 0%,
       transparent 75%
     ),
+
     radial-gradient(
       ellipse at 100% 50%,
       var(--ambient-side-center) 0%,
       transparent 75%
     ),
+
     radial-gradient(
       ellipse at 100% 88%,
       var(--ambient-side-bottom) 0%,
@@ -156,22 +219,49 @@
     );
 }
 
+
 /* ==========================================================
-   HIDDEN STATES
+   06. SIDEBAR CONTENT
+   Keep tabs and buttons above the glow
    ========================================================== */
 
-#navigator-toolbox:not(.ambient-glow-target)::after,
-.ambient-glow-sidebar-target:not(:hover)::after {
-  pointer-events: none;
+.ambient-glow-sidebar-target > * {
+  position: relative;
+
+  z-index: 1;
 }
 
+
 /* ==========================================================
-   REDUCED MOTION
+   07. SMOOTH VISUAL TRANSITIONS
+   ========================================================== */
+
+#navigator-toolbox.ambient-glow-target::after,
+.ambient-glow-sidebar-target::after {
+  transform: translateZ(0);
+}
+
+
+/* ==========================================================
+   08. REDUCED MOTION
    ========================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  #navigator-toolbox::after,
+
+  #navigator-toolbox.ambient-glow-target::after,
   .ambient-glow-sidebar-target::after {
+
     transition-duration: 0ms !important;
   }
+}
+
+
+/* ==========================================================
+   09. SAFETY
+   Glow must never intercept mouse interactions
+   ========================================================== */
+
+#navigator-toolbox.ambient-glow-target::after,
+.ambient-glow-sidebar-target::after {
+  pointer-events: none !important;
 }
