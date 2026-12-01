@@ -1,0 +1,10 @@
+{
+  "name": "Zen Fluid Compact & Top Ambient",
+  "description": "Smooth wave transition for Zen Compact Mode toggle and ambient glow restricted to the top bar area",
+  "version": "1.0.0",
+  "author": "custom",
+  "scripts": [
+    "zen-all-in-one.uc.js"
+  ],
+  "style": "chrome.css"
+}
